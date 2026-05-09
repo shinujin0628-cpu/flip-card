@@ -1,0 +1,43 @@
+{
+  "entities": {
+    "Ranking": {
+      "title": "Ranking",
+      "description": "Represents a high score entry in the global ranking.",
+      "type": "object",
+      "properties": {
+        "userName": {
+          "type": "string",
+          "description": "The name of the player."
+        },
+        "timeElapsed": {
+          "type": "number",
+          "description": "The time taken to complete the game in seconds."
+        },
+        "score": {
+          "type": "number",
+          "description": "The score achieved by the player (optional secondary metric)."
+        },
+        "theme": {
+          "type": "string",
+          "description": "The theme used during the game."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The time when the ranking was recorded."
+        },
+        "userId": {
+          "type": "string",
+          "description": "The Firebase Auth UID of the player."
+        }
+      },
+      "required": ["userName", "score", "theme", "createdAt", "userId"]
+    }
+  },
+  "firestore": {
+    "rankings/{rankingId}": {
+      "schema": "Ranking",
+      "description": "A collection of high scores."
+    }
+  }
+}

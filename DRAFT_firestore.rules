@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    // --- Ranking Validation ---
+    function isValidRanking(data) {
+      return data.keys().hasAll(['userName', 'score', 'theme', 'createdAt', 'userId'])
+        && data.keys().size() == 5
+        && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 50
+        && data.score is number && data.score >= 0 && data.score <= 10000
+        && data.theme is string && data.theme in ['animals', 'plants', 'fruits']
+        && data.userId == request.auth.uid
+        && data.createdAt == request.time;
+    }
+
+    match /rankings/{rankingId} {
+      allow list: if true; // Publicly viewable rankings
+      allow get: if true;
+      allow create: if isSignedIn() && isValidId(rankingId) && isValidRanking(incoming());
+      // Rankings are immutable for this game
+      allow update, delete: if false;
+    }
+  }
+}
